@@ -32,15 +32,22 @@
                         {% csrf_token %}
                         <article class="content-body p-3 p-lg-4 h-100 d-flex flex-column">
 
-                            <span class="badge bg-primary align-self-start mb-3">Detalle del producto</span>
+                            <nav aria-label="Ruta de navegación">
+                                <ol class="breadcrumb product-detail__breadcrumb">
+                                    <li class="breadcrumb-item"><a href="{% url 'app_store:store' %}">Tienda</a></li>
+                                    <li class="breadcrumb-item"><a href="{{ single_product.category.get_url }}">{{ single_product.category.category_name }}</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">{{ single_product.product_name }}</li>
+                                </ol>
+                            </nav>
                             <h1 class="product-detail__title">{{ single_product.product_name }}</h1>
 
-                            <div class="product-detail__meta mt-2">
-                                <span class="product-detail__meta-item">SKU: {{ single_product.id }}</span>
-                                <span class="product-detail__meta-divider">•</span>
-                                <span class="product-detail__meta-item">Stock: {{ single_product.stock }}</span>
+                            {% if single_product.stock > 0 %}
+                            <div class="product-detail__stock mt-2">
+                                <i class="fas fa-check-circle mr-1" aria-hidden="true"></i> En stock
                             </div>
+                            {% endif %}
 
+                            {% if single_product.countReview %}
                             <div class="rating-star product-detail__rating mt-2">
                                 <span>
                                     <i class="fa fa-star{% if single_product.averageReview < 0.5 %}-o{% elif single_product.averageReview >= 0.5 and single_product.averageReview < 1 %}-half-o {% endif %}" aria-hidden="true"></i>
@@ -48,9 +55,10 @@
                                     <i class="fa fa-star{% if single_product.averageReview < 2.5 %}-o{% elif single_product.averageReview >= 2.5 and single_product.averageReview < 3 %}-half-o {% endif %}" aria-hidden="true"></i>
                                     <i class="fa fa-star{% if single_product.averageReview < 3.5 %}-o{% elif single_product.averageReview >= 3.5 and single_product.averageReview < 4 %}-half-o {% endif %}" aria-hidden="true"></i>
                                     <i class="fa fa-star{% if single_product.averageReview < 4.5 %}-o{% elif single_product.averageReview >= 4.5 and single_product.averageReview < 5 %}-half-o {% endif %}" aria-hidden="true"></i>
-                                    <span class="ms-2">{{ single_product.countReview }} reseñas</span>
+                                    <span class="ml-2">{{ single_product.countReview }} reseña{{ single_product.countReview|pluralize }}</span>
                                 </span>
                             </div>
+                            {% endif %}
 
                             <div class="product-detail__price mt-3 mb-3">
                                 S/ {{ single_product.price }}
@@ -103,13 +111,16 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
+                {% include 'includes/alerts.html' %}
+
+                {% if user.is_authenticated and orderproduct %}
                 <form action="{% url 'app_store:submit_review' single_product.id %}" method="POST" class="card product-review__form border-0 shadow-sm mb-4">
                     {% csrf_token %}
                     <div class="card-body p-3 p-lg-4">
                         <h2 class="h4 mb-3">Escribe tu reseña</h2>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">¿Cómo calificas este producto?</label>
+                            <label class="form-label d-block">¿Cómo calificas este producto?</label>
                             <div class="rate mb-2">
                                 <input type="radio" name="rating" id="rating10" value="5" required /><label for="rating10" title="5"></label>
                                 <input type="radio" name="rating" id="rating9" value="4.5" required /><label for="rating9" title="4.5" class="half"></label>
@@ -134,26 +145,24 @@
                             <textarea name="review" rows="4" class="form-control" placeholder="Cuéntanos qué te pareció el producto"></textarea>
                         </div>
 
-                        {% if user.is_authenticated %}
-                            {% if orderproduct %}
-                                <button type="submit" class="btn btn-primary btn-lg">Enviar reseña</button>
-                            {% else %}
-                                <div class="alert alert-warning mb-0">Debes comprar este producto para poder dejar una reseña.</div>
-                            {% endif %}
-                        {% else %}
-                            <div class="alert alert-info mb-0">
-                                Debes iniciar sesión para dejar una reseña.
-                                <a href="{% url 'app_users:login' %}">Inicia sesión</a>
-                            </div>
-                        {% endif %}
-
-                        {% include 'includes/alerts.html' %}
+                        <button type="submit" class="btn btn-primary">Enviar reseña</button>
                     </div>
                 </form>
+                {% else %}
+                <p class="product-review__notice">
+                    <i class="fas fa-pen mr-2" aria-hidden="true"></i>
+                    {% if user.is_authenticated %}
+                        Solo quienes compraron este producto pueden dejar una reseña.
+                    {% else %}
+                        <a href="{% url 'app_users:login' %}">Inicia sesión</a> para dejar una reseña.
+                    {% endif %}
+                </p>
+                {% endif %}
 
                 <div class="product-reviews">
                     <header class="section-heading mb-3">
                         <h3 class="h4 mb-0">Reseñas de clientes</h3>
+                        {% if single_product.countReview %}
                         <div class="rating-star">
                             <span>
                                 <i class="fa fa-star{% if single_product.averageReview < 0.5 %}-o{% elif single_product.averageReview >= 0.5 and single_product.averageReview < 1 %}-half-o {% endif %}" aria-hidden="true"></i>
@@ -164,6 +173,9 @@
                                 <span>{{ single_product.countReview }} reseñas</span>
                             </span>
                         </div>
+                        {% else %}
+                        <span class="text-muted small">Aún no hay reseñas</span>
+                        {% endif %}
                     </header>
 
                     {% for review in reviews %}

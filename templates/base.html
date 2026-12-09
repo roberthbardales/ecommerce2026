@@ -1,12 +1,12 @@
 {% load static %}
 <!DOCTYPE HTML>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="pragma" content="no-cache" />
 <meta http-equiv="cache-control" content="max-age=604800" />
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GreatKart | Una de las mayores plataformas de compras en línea</title>
+<title>Tienda Online | Compras en línea</title>
 <link href="{% static 'images/favicon.ico' %}" rel="shortcut icon" type="image/x-icon">
 <script src="{% static 'js/jquery-2.0.0.min.js' %}" type="text/javascript"></script>
 <script src="{% static 'js/bootstrap.bundle.min.js' %}" type="text/javascript"></script>
@@ -30,8 +30,10 @@ $(document).ready(function() {
 
 {% include 'includes/navbar.html' %}
 
+<div class="site-content">
 {% block content %}
 {% endblock %}
+</div>
 
 {% include 'includes/footer.html' %}
 

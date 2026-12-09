@@ -23,7 +23,7 @@
 
 <div class="row">
 
-<aside class="col-lg-3 mb-4 mb-lg-0">
+<aside class="col-lg-3 mb-3 mb-lg-0">
 <div class="card store-sidebar border-0 shadow-sm">
 
 <article class="filter-group">
@@ -55,6 +55,13 @@
 </article>
 
 <article class="filter-group">
+  <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none store-filter-toggle"
+          data-toggle="collapse" data-target="#priceFilter" aria-controls="priceFilter"
+          aria-expanded="{% if request.GET.min_price or request.GET.max_price %}true{% else %}false{% endif %}">
+    <i class="fas fa-sliders-h mr-1" aria-hidden="true"></i> Filtrar por precio
+  </button>
+
+  <div id="priceFilter" class="collapse d-lg-block{% if request.GET.min_price or request.GET.max_price %} show{% endif %}">
   <header class="card-header bg-white border-0 pb-0">
     <h6 class="store-sidebar__title">Rango de precios</h6>
   </header>
@@ -102,6 +109,7 @@
     </form>
 
   </div>
+  </div>
 </article>
 
 </div>
@@ -109,33 +117,39 @@
 
 <main class="col-lg-9">
 
-<header class="store-results__header mb-4">
-  <div class="store-results__copy">
-    <span class="store-results__eyebrow">Catálogo disponible</span>
-    <h2 class="store-results__title mb-0">Resultados encontrados</h2>
-  </div>
-  <span class="store-results__count"><b>{{ product_count }}</b> artículos</span>
+<header class="store-results__header mb-3">
+  <h2 class="store-results__title">
+    {% if 'search' in request.path %}
+      {% if request.GET.keyword %}Resultados para “{{ request.GET.keyword }}”{% else %}Resultados de búsqueda{% endif %}
+    {% elif request.resolver_match.kwargs.category_slug %}
+      {% for category in links %}{% if category.slug == request.resolver_match.kwargs.category_slug %}{{ category.category_name }}{% endif %}{% endfor %}
+    {% else %}
+      Todos los productos
+    {% endif %}
+  </h2>
+  <span class="store-results__count">{{ product_count }} artículo{{ product_count|pluralize }}</span>
 </header>
 
-<div class="row g-4">
+<div class="row">
 
 {% if products %}
 
   {% for product in products %}
-  <div class="col-6 col-md-3">
+  <div class="col-6 col-md-3 mb-4">
     <div class="card product-card product-card--store h-100 border-0 shadow-sm">
       <a href="{{ product.get_url }}" class="product-card__image">
         <img src="{{ product.images.url }}" class="card-img-top" alt="{{ product.product_name }}">
       </a>
 
       <div class="card-body d-flex flex-column">
+        <span class="product-card__category">{{ product.category.category_name }}</span>
         <a href="{{ product.get_url }}" class="product-card__title text-decoration-none">
           {{ product.product_name }}
         </a>
 
-        <div class="product-card__price mt-2">S/ {{ product.price }}</div>
+        <div class="product-card__price mt-1">S/ {{ product.price }}</div>
 
-        <div class="rating-star product-card__rating mt-2">
+        <div class="rating-star product-card__rating mt-1 mb-2">
           <span>
             <i class="fa fa-star{% if product.averageReview < 0.5 %}-o{% elif product.averageReview >= 0.5 and product.averageReview < 1 %}-half-o{% endif %}" aria-hidden="true"></i>
             <i class="fa fa-star{% if product.averageReview < 1.5 %}-o{% elif product.averageReview >= 1.5 and product.averageReview < 2 %}-half-o{% endif %}" aria-hidden="true"></i>
@@ -145,7 +159,7 @@
           </span>
         </div>
 
-        <a href="{{ product.get_url }}" class="btn btn-outline-success btn-sm mt-3 w-100">
+        <a href="{{ product.get_url }}" class="btn btn-outline-primary mt-auto w-100">
           Ver detalles
         </a>
       </div>
@@ -204,6 +218,16 @@
 </div>
 </div>
 </section>
+
+<script>
+  (function () {
+    var list = document.querySelector('.store-list');
+    var active = list.querySelector('.active');
+    if (active) {
+      list.scrollLeft = active.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    }
+  })();
+</script>
 
 {% endblock %}
 

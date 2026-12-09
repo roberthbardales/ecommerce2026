@@ -1,70 +1,20 @@
 {% load static %}
 <header class="section-header">
-<nav class="navbar p-md-0 navbar-expand-sm navbar-light border-bottom">
-<div class="container">
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTop4" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <!-- <div class="collapse navbar-collapse" id="navbarTop4">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item dropdown">
-        <a href="#" class="nav-link">Español</a>
-      </li>
-      <li class="nav-item dropdown">
-        <a href="#" class="nav-link">PEN</a>
-        <ul class="dropdown-menu small">
-          <li><a class="dropdown-item" href="#">EUR</a></li>
-          <li><a class="dropdown-item" href="#">AED</a></li>
-          <li><a class="dropdown-item" href="#">RUBL</a></li>
-        </ul>
-      </li>
-    </ul>
-    <ul class="navbar-nav">
-      <li><a href="#" class="nav-link"><i class="fa fa-envelope"></i> Correo</a></li>
-      <li><a href="#" class="nav-link"><i class="fa fa-phone"></i> Llámanos</a></li>
-    </ul>
-  </div> -->
-</div>
-</nav>
 <section class="header-main border-bottom">
   <div class="container">
     <div class="row align-items-center">
-      <div class="col-lg-2 col-md-3 col-6">
-        <a href="{% url 'app_home:home' %}" class="brand-wrap">
-          <img class="logo" src="{% static './images/logo.png' %}">
+
+      <div class="col-auto col-lg-2 order-1 header-item">
+        <a href="{% url 'app_home:home' %}" class="brand-wrap mb-0">
+          <img class="logo" src="{% static './images/logo.png' %}" alt="Tienda Online">
         </a>
       </div>
-      <div class="col-lg col-sm col-md col-6 flex-grow-0">
-        <div class="category-wrap dropdown d-inline-block float-right">
-          <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
-            <i class="fa fa-bars"></i> Todas las categorías
-          </button>
-          <div class="dropdown-menu">
-            <a class="dropdown-item" href="">Todos los productos</a>
-            {% for category in links %}
-              <a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }}</a>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-      <a href="{% url 'app_store:store' %}" class="btn btn-outline-primary">Tienda</a>
-      <div class="col-lg col-md-6 col-sm-12 col">
-        <form action="{% url 'app_store:search' %}" class="search" method='GET'>
-          <div class="input-group w-100">
-            <input type="text" class="form-control" style="width:60%;" placeholder="Buscar" name="keyword">
-            <div class="input-group-append">
-              <button class="btn btn-primary" type="submit">
-                <i class="fa fa-search"></i>
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-      <div class="col-lg-3 col-sm-6 col-8 order-2 order-lg-3">
-        <div class="d-flex justify-content-end mb-3 mb-lg-0">
+
+      <div class="col col-lg-auto order-2 order-lg-4 header-item">
+        <div class="header-account d-flex justify-content-end align-items-center">
           {% if user.id is None %}
           <div class="widget-header">
-            <small class="title text-muted">¡Bienvenido/a, invitado!</small>
+            <small class="title text-muted d-none d-sm-block">¡Bienvenido/a, invitado!</small>
             <div>
               <a href="{% url 'app_users:login' %}">Iniciar sesión</a>
               <span class="dark-transp"> | </span>
@@ -73,7 +23,7 @@
           </div>
           {% else %}
           <div class="widget-header">
-            <small class="title text-muted">¡Bienvenido/a, {{ user.first_name }}!</small>
+            <small class="title text-muted d-none d-sm-block">¡Bienvenido/a, {{ user.first_name }}!</small>
             <div>
               <a href="{% url 'app_users:dashboard' %}">Mi cuenta</a>
               <span class="dark-transp"> | </span>
@@ -81,13 +31,71 @@
             </div>
           </div>
           {% endif %}
-          <a href="{% url 'app_carts:cart' %}" class="widget-header pl-3 ml-3">
+          <a href="{% url 'app_carts:cart' %}" class="widget-header header-cart ml-3 mr-2" aria-label="Carrito">
             <div class="icon icon-sm rounded-circle border"><i class="fa fa-shopping-cart"></i></div>
             <span class="badge badge-pill badge-danger notify">{{ cart_count }}</span>
           </a>
         </div>
       </div>
+
+      <div class="col-12 col-lg-auto order-3 order-lg-2 d-flex header-item mt-3 mt-lg-0">
+        <div class="category-wrap dropdown flex-grow-1">
+          <button type="button" class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">
+            <i class="fa fa-bars"></i> Todas las categorías
+          </button>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="{% url 'app_store:store' %}">Todos los productos</a>
+            {% for category in links %}
+              <a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        <a href="{% url 'app_store:store' %}" class="btn btn-outline-primary ml-2">Tienda</a>
+      </div>
+
+      <div class="col-12 col-lg order-4 order-lg-3 header-item mt-2 mt-lg-0">
+        <form action="{% url 'app_store:search' %}" class="search mb-0" method="GET">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar" name="keyword" aria-label="Buscar productos">
+            <div class="input-group-append">
+              <button class="btn btn-primary" type="submit" aria-label="Buscar">
+                <i class="fa fa-search"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 </section>
 </header>
+<script>
+  (function () {
+    var header = document.querySelector('.section-header');
+    function update() {
+      header.classList.toggle('is-scrolled', window.scrollY > 0);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+
+    try {
+      // Entrada escalonada: solo en la primera página de la visita
+      if (!sessionStorage.getItem('headerIntro')) {
+        header.classList.add('is-intro');
+        sessionStorage.setItem('headerIntro', '1');
+      }
+
+      // Rebote del contador cuando la cantidad cambió desde la página anterior
+      var badge = header.querySelector('.header-cart .notify');
+      var count = badge.textContent.trim();
+      var previous = sessionStorage.getItem('cartCount');
+      if (previous !== null && previous !== count) {
+        badge.classList.add('is-bumped');
+      }
+      sessionStorage.setItem('cartCount', count);
+    } catch (e) {
+      // Sin sessionStorage el header funciona igual, solo sin estas animaciones
+    }
+  })();
+</script>
